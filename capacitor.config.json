@@ -1,0 +1,9 @@
+{
+  "appId": "com.suruj.moldphotosms",
+  "appName": "Mold Photo SMS",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

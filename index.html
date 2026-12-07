@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b50">
+<title>Mold Photo SMS</title>
+<style>
+:root{--navy:#123b50;--teal:#087f73;--ink:#172536;--muted:#64748b;--line:#d9e2ec;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#123b50,#087f73);color:#fff;padding:23px 17px 25px;border-radius:0 0 22px 22px;box-shadow:0 5px 18px #123b5025}
+header .headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:23px;margin:0 0 6px}header .plant{font-size:20px;font-weight:900;white-space:nowrap;letter-spacing:.4px}header p{font-size:13px;margin:8px 0 0;opacity:.9}
+main{max-width:720px;margin:0 auto;padding:14px 13px 35px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 4px 14px #0b234010}
+.card h2{font-size:17px;margin:0 0 12px;color:var(--navy)}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+input,textarea{font:inherit}
+.filebox{display:block;border:1.5px dashed #91a4b8;border-radius:11px;padding:14px;background:#f8fafc;width:100%}
+#preview{display:none;max-width:100%;max-height:360px;margin:12px auto 0;border-radius:10px;border:1px solid var(--line)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:10px;padding:13px 15px;font-weight:700;font-size:14px;color:white;background:var(--teal);cursor:pointer;flex:1;min-width:130px}
+button.secondary{background:#526477}button:disabled{opacity:.55}
+.status{font-size:13px;color:#475569;margin-top:10px;min-height:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field label{display:block;font-size:12px;font-weight:700;color:#526176;margin-bottom:5px}
+.field input{width:100%;padding:12px 11px;border:1px solid #bdc9d8;border-radius:9px;background:#fff;min-width:0}
+.field input[readonly]{background:#f1f5f9;color:#334155}
+.wide{grid-column:1/-1}
+#message{white-space:pre-wrap;background:#f1f5f9;border:1px solid var(--line);border-radius:10px;padding:13px;font-size:14px;line-height:1.6;min-height:230px;overflow-wrap:anywhere}
+details{margin-top:12px}summary{font-weight:700;font-size:13px;cursor:pointer}
+#ocrText{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px}
+footer{text-align:center;color:#718096;font-size:11px;padding:8px 16px 25px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header h1{font-size:19px}header .plant{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="headrow"><h1>MOLD PHOTO → SMS</h1><div class="plant">DPL-P-03</div></div>
+ <p>Upload Mold Information photo, read details and prepare a copy-ready message.</p>
+</header>
+<main>
+ <section class="card">
+  <h2>1. Gallery থেকে Mold Information Photo নির্বাচন করুন</h2>
+  <input class="filebox" id="photo" type="file" accept="image/*">
+  <img id="preview" alt="Mold information preview">
+  <div class="actions"><button id="readBtn" type="button">READ PHOTO & FILL</button></div>
+  <div class="status" id="status">ছবি তুলুন অথবা Gallery থেকে Mold Information-এর ছবি নির্বাচন করুন।</div>
+  <details>
+   <summary>OCR Text দেখুন / সংশোধন করুন</summary>
+   <textarea id="ocrText" rows="6" placeholder="ছবি থেকে পড়া লেখা এখানে দেখাবে..."></textarea>
+   <div class="actions"><button class="secondary" id="applyText" type="button">APPLY OCR TEXT</button></div>
+  </details>
+ </section>
+ <section class="card">
+  <h2>2. SMS Information</h2>
+  <div class="grid">
+   <div class="field"><label>Floor name</label><input id="floor" value="Plastic-P3"></div>
+   <div class="field"><label>MC Num</label><input id="mc" placeholder="Manually লিখুন"></div>
+   <div class="field"><label>Order name</label><input id="order" placeholder="Manually লিখুন"></div>
+   <div class="field"><label>Mold name (SMS)</label><input id="smsName" value="Dt Hardware storage case body -2"></div>
+   <div class="field"><label>Mold ID (SMS) — Auto from photo</label><input id="moldId" placeholder="Mold Code"></div>
+   <div class="field"><label>Mold number</label><input id="moldNumber" value="02"></div>
+   <div class="field"><label>Cycle time — Auto from SCT</label><input id="cycle" placeholder="SCT in seconds"></div>
+   <div class="field"><label>Cooling time</label><input id="cooling" placeholder="Manually লিখুন"></div>
+   <div class="field"><label>Max Date lock year</label><input id="lockYear" value="No"></div>
+   <div class="field"><label>Last production date (Photo upload date)</label><input id="productionDate" readonly></div>
+   <div class="field"><label>Mold Functional Problem</label><input id="problem" value="No"></div>
+   <div class="field"><label>Product Picture</label><input id="productPicture" value="Yes" readonly></div>
+   <div class="field wide"><label>Product handover QC name</label><input id="qcName" placeholder="QC-এর নাম manually লিখুন"></div>
+  </div>
+ </section>
+ <section class="card">
+  <h2>3. Ready SMS</h2>
+  <div id="message"></div>
+  <div class="actions">
+   <button id="copyBtn" type="button">COPY MESSAGE</button>
+   <button class="secondary" id="clearBtn" type="button">CLEAR FORM</button>
+  </div>
+  <div class="status" id="copyStatus"></div>
+ </section>
+ <p class="small">নোট: ছবি থেকে লেখা পড়ার জন্য প্রথমবার ইন্টারনেট সংযোগে OCR engine load হবে। OCR ভুল পড়লে OCR Text ঠিক করে APPLY OCR TEXT চাপুন। SMS পাঠানো হবে না—শুধু Message copy হবে।</p>
+</main>
+<footer>Standalone Mold Photo SMS Builder</footer>
+<script>
+const $=id=>document.getElementById(id);
+let selectedFile=null;
+const fieldIds=['floor','mc','order','smsName','moldId','moldNumber','cycle','cooling','lockYear','productionDate','problem','productPicture','qcName'];
+function today(){const d=new Date();$('productionDate').value=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();}
+function v(id){return ($(id).value||'').trim();}
+function buildMessage(){
+ const msg=[
+ 'Sir,',
+ 'After production mold information',
+ '',
+ '1. Floor name: '+v('floor'),
+ '2. MC Num:-'+(v('mc')||'Manually'),
+ '3. Order name:-'+(v('order')||'manually'),
+ '4. Mold  name (sms) : '+v('smsName'),
+ '5. Mold ID (SMS):'+v('moldId'),
+ '6. Mold number : '+v('moldNumber'),
+ '7. Cycle time : '+v('cycle'),
+ '8. Cooling time :'+(v('cooling')||'manually'),
+ '9. Max Date lock year:- '+v('lockYear'),
+ '10. Last production date :'+v('productionDate'),
+ '11. Mold Functional Problem :'+v('problem'),
+ '12. Product Picture:- '+v('productPicture'),
+ '13. Product  handover   QC name :'+v('qcName')
+ ].join('\n');
+ $('message').textContent=msg;
+}
+function capture(text){
+ const patterns=[
+  ['moldId',[/Mold\s*Code\s*[:\-]?\s*([0-9]{8,})/i,/Mold\s*ID\s*[:\-]?\s*([0-9]{8,})/i]],
+  ['cycle',[/\bSCT\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:Sec|Second)?/i,/Cycle\s*Time\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)/i]]
+ ];
+ let found=0;
+ for(const [id,regs] of patterns){for(const re of regs){const m=text.match(re);if(m&&m[1]){$(id).value=String(parseFloat(m[1]));found++;break;}}}
+ if(found){$('status').textContent='ছবি থেকে '+found+'টি তথ্য পাওয়া গেছে। বাকি ঘরগুলো পূরণ করুন।';}
+ else{$('status').textContent='Mold Code বা SCT শনাক্ত হয়নি। পরিষ্কার ছবি দিন অথবা OCR Text সংশোধন করুন।';}
+ buildMessage();
+}
+$('photo').addEventListener('change',e=>{
+ selectedFile=e.target.files&&e.target.files[0];if(!selectedFile)return;
+ $('preview').src=URL.createObjectURL(selectedFile);$('preview').style.display='block';
+ today();$('status').textContent='ছবি নির্বাচন হয়েছে। READ PHOTO & FILL চাপুন।';buildMessage();
+});
+$('readBtn').addEventListener('click',async()=>{
+ if(!selectedFile){$('status').textContent='আগে ছবি Upload করুন।';return;}
+ $('readBtn').disabled=true;$('status').textContent='ছবি পড়া হচ্ছে...';
+ try{
+  if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('OCR engine load হয়নি। Internet connection পরীক্ষা করুন।'));document.head.appendChild(s);});}
+  const result=await Tesseract.recognize(selectedFile,'eng',{logger:m=>{if(m.status==='recognizing text')$('status').textContent='ছবি পড়া হচ্ছে... '+Math.round((m.progress||0)*100)+'%';}});
+  $('ocrText').value=result.data.text||'';capture(result.data.text||'');
+ }catch(err){$('status').textContent='ছবি পড়া যায়নি: '+(err.message||err);}
+ finally{$('readBtn').disabled=false;}
+});
+$('applyText').addEventListener('click',()=>capture($('ocrText').value));
+fieldIds.forEach(id=>$(id).addEventListener('input',buildMessage));
+$('copyBtn').addEventListener('click',async()=>{
+ buildMessage();const txt=$('message').textContent;
+ try{await navigator.clipboard.writeText(txt);$('copyStatus').textContent='Message copy হয়েছে।';}
+ catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('copyStatus').textContent='Message copy হয়েছে।';}catch(_){$('copyStatus').textContent='Copy হয়নি। Message select করে Copy করুন।';}t.remove();}
+});
+$('clearBtn').addEventListener('click',()=>{
+ ['mc','order','moldId','cycle','cooling','qcName'].forEach(id=>$(id).value='');
+ $('floor').value='Plastic-P3';$('smsName').value='Dt Hardware storage case body -2';$('moldNumber').value='02';$('lockYear').value='No';$('problem').value='No';$('productPicture').value='Yes';
+ selectedFile=null;$('photo').value='';$('preview').removeAttribute('src');$('preview').style.display='none';$('ocrText').value='';today();$('status').textContent='নতুন ছবি Upload করার জন্য প্রস্তুত।';$('copyStatus').textContent='';buildMessage();
+});
+today();buildMessage();
+</script>
+</body>
+</html>
