@@ -21,12 +21,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python image tool
+        run: python -m pip install --upgrade pillow
       - name: Install packages
         run: npm install
       - name: Generate Android project
         run: npx cap add android
       - name: Sync web app
         run: npx cap sync android
+      - name: Apply Mold Photo SMS launcher icon
+        run: python scripts/generate-android-icons.py
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
