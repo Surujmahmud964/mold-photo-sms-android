@@ -29,7 +29,10 @@ jobs:
 
       - name: Add Android
         run: npx cap add android
-
+- name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
       - name: Sync Android
         run: npx cap sync android
 
