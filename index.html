@@ -57,7 +57,7 @@ footer{text-align:center;color:#718096;font-size:11px;padding:8px 16px 25px}
    <div class="field"><label>Floor name</label><input id="floor" value="Plastic-P3"></div>
    <div class="field"><label>MC Num</label><input id="mc" placeholder="Manually লিখুন"></div>
    <div class="field"><label>Order name</label><input id="order" placeholder="Manually লিখুন"></div>
-   <div class="field"><label>Mold name (SMS)</label><input id="smsName" value="Dt Hardware storage case body -2"></div>
+   <div class="field"><label>Mold name (SMS)</label><input id="smsName" placeholder="ছবি থেকে স্বয়ংক্রিয়ভাবে আসবে / manually লিখুন"></div>
    <div class="field"><label>Mold ID (SMS) — Auto from photo</label><input id="moldId" placeholder="Mold Code"></div>
    <div class="field"><label>Mold number</label><input id="moldNumber" value="02"></div>
    <div class="field"><label>Cycle time — Auto from SCT</label><input id="cycle" placeholder="SCT in seconds"></div>
@@ -109,12 +109,47 @@ function buildMessage(){
  $('message').textContent=msg;
 }
 function capture(text){
+ // Read the multi-line Mold name block. Example:
+ // Mold DG Cereal Keeper
+ // Name Container 3PK 5.15L
+ // Lock01
+ const lines=(text||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+ let nameStart=-1;
+ for(let i=0;i<lines.length;i++){
+  if(/^Mold\s+(?!Code\b|ID\b|Number\b|Name\b)(.+)$/i.test(lines[i])){nameStart=i;break;}
+ }
+ if(nameStart>=0){
+  let first=lines[nameStart].replace(/^Mold\s+/i,'').trim();
+  const nameParts=[first];
+  for(let i=nameStart+1;i<lines.length;i++){
+   const line=lines[i];
+   if(/^(?:Business\s*Unit|Location|Section|Adding\s*Year|Cavity|SCT|5CT|SET|Weight|Last\b|Production\b|Date\b|Machine\b|Mold\s*Code|Mold\s*ID)\b/i.test(line)) break;
+   nameParts.push(line);
+  }
+  let moldName=nameParts.join(' ').replace(/\s+/g,' ').trim();
+  moldName=moldName.replace(/\bLock\s*0?1\b/ig,'Lock-01').replace(/\bLock\s*0?2\b/ig,'Lock-02');
+  if(moldName) $('smsName').value=moldName;
+ }
  const patterns=[
   ['moldId',[/Mold\s*Code\s*[:\-]?\s*([0-9]{8,})/i,/Mold\s*ID\s*[:\-]?\s*([0-9]{8,})/i]],
-  ['cycle',[/\bSCT\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:Sec|Second)?/i,/Cycle\s*Time\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)/i]]
+  ['cycle',[
+   /(?:\bSCT\b|\b5CT\b|\bSET\b)\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:Sec|Second)?/i,
+   /Cycle\s*Time\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)/i
+  ]]
  ];
  let found=0;
- for(const [id,regs] of patterns){for(const re of regs){const m=text.match(re);if(m&&m[1]){$(id).value=String(parseFloat(m[1]));found++;break;}}}
+ for(const [id,regs] of patterns){
+  for(const re of regs){
+   const m=text.match(re);
+   if(m&&m[1]){
+    let value=m[1];
+    // OCR may read "SCT" as "set" and drop the decimal: 23.2258 -> 232258.
+    if(id==='cycle' && /^\d{6}$/.test(value)) value=value.slice(0,2)+'.'+value.slice(2);
+    $(id).value=String(parseFloat(value));
+    found++;break;
+   }
+  }
+ }
  if(found){$('status').textContent='ছবি থেকে '+found+'টি তথ্য পাওয়া গেছে। বাকি ঘরগুলো পূরণ করুন।';}
  else{$('status').textContent='Mold Code বা SCT শনাক্ত হয়নি। পরিষ্কার ছবি দিন অথবা OCR Text সংশোধন করুন।';}
  buildMessage();
@@ -143,7 +178,7 @@ $('copyBtn').addEventListener('click',async()=>{
 });
 $('clearBtn').addEventListener('click',()=>{
  ['mc','order','moldId','cycle','cooling','qcName'].forEach(id=>$(id).value='');
- $('floor').value='Plastic-P3';$('smsName').value='Dt Hardware storage case body -2';$('moldNumber').value='02';$('lockYear').value='No';$('problem').value='No';$('productPicture').value='Yes';
+ $('floor').value='Plastic-P3';$('smsName').value='';$('moldNumber').value='02';$('lockYear').value='No';$('problem').value='No';$('productPicture').value='Yes';
  selectedFile=null;$('photo').value='';$('preview').removeAttribute('src');$('preview').style.display='none';$('ocrText').value='';today();$('status').textContent='নতুন ছবি Upload করার জন্য প্রস্তুত।';$('copyStatus').textContent='';buildMessage();
 });
 today();buildMessage();
